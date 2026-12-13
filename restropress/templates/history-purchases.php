@@ -12,7 +12,7 @@ if ( ! empty( $_GET['rpress-verify-success'] ) ) : // phpcs:ignore WordPress.Sec
 endif;
 
 /**
- * The current user's orders as cards ([order_history] and its block).
+ * The current user's orders as cards ([rpress_order_history] and its block).
  * The card itself is templates/account/order-card.php.
  */
 if ( is_user_logged_in() ) :

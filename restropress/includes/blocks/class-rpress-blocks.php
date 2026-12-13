@@ -186,14 +186,14 @@ class RPRESS_Blocks {
 	}
 
 	/**
-	 * Order History block: wraps [order_history] or [fooditem_history].
+	 * Order History block: wraps [rpress_order_history] or [fooditem_history].
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string
 	 */
 	public static function render_order_history( $attributes ) {
 		$type = isset( $attributes['historyType'] ) && 'items' === $attributes['historyType'] ? 'items' : 'orders';
-		return self::wrap( do_shortcode( 'items' === $type ? '[fooditem_history]' : '[order_history]' ) );
+		return self::wrap( do_shortcode( 'items' === $type ? '[fooditem_history]' : '[rpress_order_history]' ) );
 	}
 
 	/**
@@ -224,12 +224,12 @@ class RPRESS_Blocks {
 	}
 
 	/**
-	 * Food Search block: wraps [foodsearch].
+	 * Food Search block: wraps [rpress_food_search].
 	 *
 	 * @return string
 	 */
 	public static function render_food_search() {
-		return self::wrap( do_shortcode( '[foodsearch]' ) );
+		return self::wrap( do_shortcode( '[rpress_food_search]' ) );
 	}
 
 	/**

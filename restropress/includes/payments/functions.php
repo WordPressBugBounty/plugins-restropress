@@ -192,6 +192,32 @@ function rpress_insert_payment( $payment_data = array() ) {
 			}
 		}
 	}
+	$has_cart_items   = is_array( $payment_data['cart_details'] ?? null ) && ! empty( $payment_data['cart_details'] );
+	$require_items    = $has_cart_items
+		|| did_action( 'rpress_pre_process_purchase' )
+		|| ( isset( $payment_data['gateway'] ) && false !== stripos( (string) $payment_data['gateway'], 'stripe' ) );
+
+	// Verify replacement items exist before wiping a resumed payment's stored cart.
+	$has_valid_item = false;
+	if ( $has_cart_items ) {
+		foreach ( $payment_data['cart_details'] as $item ) {
+			$item_id = isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+			if ( $item_id > 0 && 'fooditem' === get_post_type( $item_id ) ) {
+				$has_valid_item = true;
+				break;
+			}
+		}
+	}
+
+	if ( $resume_payment && ! $has_valid_item ) {
+		rpress_release_payment_claim( $payment->ID, $resume_claim );
+		return false;
+	}
+
+	if ( $require_items && ! $has_valid_item ) {
+		return false;
+	}
+
 	if ( $resume_payment ) {
 		$payment->date = current_time( 'mysql' );
 		$payment->add_note( __( 'Payment recovery processed', 'restropress' ) );
@@ -220,6 +246,7 @@ function rpress_insert_payment( $payment_data = array() ) {
 	} else {
 		$payment = new RPRESS_Payment();
 	}
+	$added_items = 0;
 	if( is_array( $payment_data['cart_details'] ) && ! empty( $payment_data['cart_details'] ) ) {
 		foreach ( $payment_data['cart_details'] as $item ) {
 			$args = array(
@@ -232,8 +259,16 @@ function rpress_insert_payment( $payment_data = array() ) {
 				'discount'   => isset( $item['discount'] ) ? $item['discount'] : 0,
 			);
 			$options = isset( $item['item_number']['addon_items'] ) ? $item['item_number']['addon_items'] : array();
-			$payment->add_fooditem( $item['id'], $args, $options );
+			if ( $payment->add_fooditem( $item['id'], $args, $options ) ) {
+				$added_items++;
+			}
 		}
+	}
+	if ( $require_items && 0 === $added_items ) {
+		if ( $resume_payment ) {
+			rpress_release_payment_claim( $payment->ID, $resume_claim );
+		}
+		return false;
 	}
 	$gateway = ! empty( $payment_data['gateway'] ) ? $payment_data['gateway'] : '';
 	$gateway = empty( $gateway ) && isset( $_POST['rpress-gateway'] ) ? sanitize_text_field( $_POST['rpress-gateway'] ) : $gateway;

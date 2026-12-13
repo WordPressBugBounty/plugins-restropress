@@ -1,7 +1,7 @@
 <?php
 /**
  * Customer orders as cards: shared by the account Orders section, the
- * [order_history] shortcode/block and their "Load more".
+ * [rpress_order_history] shortcode/block and their "Load more".
  *
  * @package RestroPress
  * @since   3.5.1
@@ -91,7 +91,7 @@ function rpress_account_order_summary( $payment_id, $max = 2 ) {
  *
  * @since 3.5.1
  * @param int    $payment_id Payment ID.
- * @param string $context    'account' (dashboard Orders) or 'history' ([order_history]).
+ * @param string $context    'account' (dashboard Orders) or 'history' ([rpress_order_history]).
  */
 function rpress_account_order_card( $payment_id, $context = 'account' ) {
 	$payment = new RPRESS_Payment( $payment_id );

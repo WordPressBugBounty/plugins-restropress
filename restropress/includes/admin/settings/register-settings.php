@@ -521,7 +521,7 @@ function rpress_get_registered_settings()
 					'order_history_page' => array(
 						'id' => 'order_history_page',
 						'name' => esc_html__('Order History Page', 'restropress'),
-						'desc' => esc_html__('This page shows a complete order history for the current user, including fooditem links. The [order_history] shortcode should be on this page.', 'restropress'),
+						'desc' => esc_html__('This page shows a complete order history for the current user, including fooditem links. The [rpress_order_history] shortcode should be on this page.', 'restropress'),
 						'type' => 'select',
 						'options' => rpress_get_pages(),
 						'chosen' => true,

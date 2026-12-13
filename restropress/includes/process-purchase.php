@@ -209,6 +209,12 @@ function rpress_process_purchase_form() {
 		'gateway'      => $valid_data['gateway'],
 		'card_info'    => $valid_data['cc_info'],
 	);
+	// Never proceed to any gateway when cart_details is empty.
+	if ( empty( $purchase_data['cart_details'] ) || ! is_array( $purchase_data['cart_details'] ) ) {
+		rpress_set_error( 'empty_cart', __( 'Your cart is empty. Please add at least one item before checking out.', 'restropress' ) );
+		rpress_send_back_to_checkout( '?payment-mode=' . $purchase_data['gateway'] );
+		rpress_die();
+	}
 	// Reuse the key of the payment being resumed, unless a gateway holds a
 	// claim on it or refuses the resume (rpress_can_resume_payment). The final,
 	// locked decision is made again in rpress_insert_payment().

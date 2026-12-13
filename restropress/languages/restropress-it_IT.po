@@ -6427,8 +6427,8 @@ msgid "Order History Page"
 msgstr "Pagina Storico Ordini"
 
 #: includes/admin/settings/register-settings.php:318
-msgid "This page shows a complete order history for the current user, including fooditem links. The [order_history] shortcode should be on this page."
-msgstr "Questa pagina mostra lo storico completo degli ordini dell’utente attuale, inclusi i link agli elementi del menu. Lo shortcode [order_history] deve essere presente in questa pagina."
+msgid "This page shows a complete order history for the current user, including fooditem links. The [rpress_order_history] shortcode should be on this page."
+msgstr "Questa pagina mostra lo storico completo degli ordini dell’utente attuale, inclusi i link agli elementi del menu. Lo shortcode [rpress_order_history] deve essere presente in questa pagina."
 
 #: includes/admin/settings/register-settings.php:326
 msgid "Login Redirect Page"

@@ -2,7 +2,7 @@
 /**
  * Customer account sections (3.5.1).
  *
- * Every section of the [customer_dashboard] page has its own URL, the way
+ * Every section of the [rpress_customer_dashboard] page has its own URL, the way
  * WooCommerce My Account does: /my-account/ (Profile), /my-account/orders/,
  * /my-account/addresses/ and /my-account/reservations/ (plain permalinks:
  * ?page_id=N&orders). Only the open section is built, Back/refresh/bookmarks
@@ -156,7 +156,8 @@ function rpress_account_query_vars( $vars ) {
 add_filter( 'query_vars', 'rpress_account_query_vars' );
 
 /**
- * ID of the published page with the [customer_dashboard] shortcode, 0 when none.
+ * ID of the published page with the [rpress_customer_dashboard] shortcode
+ * (or its old name [customer_dashboard]), 0 when none.
  *
  * @since 3.5.1
  * @return int
@@ -168,8 +169,10 @@ function rpress_account_page_id() {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- cached right below.
 		$page_id = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE %s ORDER BY ID ASC LIMIT 1",
-				'%' . $wpdb->esc_like( '[customer_dashboard' ) . '%'
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY ( post_content LIKE %s ) DESC, ID ASC LIMIT 1",
+				'%' . $wpdb->esc_like( '[rpress_customer_dashboard' ) . '%',
+				'%' . $wpdb->esc_like( '[customer_dashboard' ) . '%',
+				'%' . $wpdb->esc_like( '[rpress_customer_dashboard' ) . '%'
 			)
 		);
 		set_transient( 'rpress_customer_dashboard_page', $page_id, DAY_IN_SECONDS );
@@ -207,7 +210,7 @@ function rpress_account_page_url() {
  *
  * @since 3.5.1
  * @param string $section Section id (profile, orders, addresses, reservations, ...).
- * @param int    $page_id Account page to build on; defaults to the [customer_dashboard] page.
+ * @param int    $page_id Account page to build on; defaults to the [rpress_customer_dashboard] page.
  * @return string
  */
 function rpress_account_url( $section = 'profile', $page_id = 0 ) {

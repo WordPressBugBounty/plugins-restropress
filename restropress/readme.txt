@@ -4,8 +4,8 @@ Tags: Online ordering, Restaurant Ordering, Food Delivery, Takeaway, Restaurant 
 Donate link: https://paypal.me/magnigeeks
 Requires at least: 6.0
 Requires PHP: 7.4
-Tested up to: 7.1.5
-Stable tag: 3.5.1
+Tested up to: 7.2
+Stable tag: 3.5.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Commission free online ordering for restaurants on WordPress. Take delivery, pickup and takeaway orders on your own site, with no per order fees.
@@ -211,6 +211,12 @@ Read the [documentation](https://docs.restropress.com), join the [Facebook commu
 12. Switch to RestroPress: import your menu from GloriaFood, WooCommerce-based ordering plugins or a CSV file, with a preview and undo.
 
 == Changelog ==
+
+= Version 3.5.2 (2026-11-25) =
+* Improvement: The [order_history], [customer_dashboard], [custom_forgot_password] and [foodsearch] shortcodes are now [rpress_order_history], [rpress_customer_dashboard], [rpress_forgot_password] and [rpress_food_search], so they no longer clash with other plugins that use the same names. Pages that use the old names are updated automatically, and the old names keep working while no other plugin uses them.
+
+* Fix: "ASAP" is offered only while the store is open for that service. When customers order ahead while the store is closed (with Store Timing 3.0.1), the time list starts at the first real time instead of "ASAP (ready in 15-20 min)".
+
 
 = Version 3.5.1 (2026-11-24) =
 * Fix: "ASAP" is an extra choice in the order time list instead of replacing the first time, so the first time after preparation is no longer skipped. "ASAP only" now lists ASAP alone.

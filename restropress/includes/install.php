@@ -138,7 +138,7 @@ function rpress_run_install() {
 		$history = wp_insert_post(
 			array(
 				'post_title'     => __( 'Orders', 'restropress' ),
-				'post_content'   => '[order_history]',
+				'post_content'   => '[rpress_order_history]',
 				'post_status'    => 'publish',
 				'post_author'    => 1,
 				'post_type'      => 'page',
@@ -177,7 +177,7 @@ function rpress_run_install() {
 		],
 		'forgot-password' => [
 			'title'   => 'Forgot Password',
-			'content' => '[custom_forgot_password]'
+			'content' => '[rpress_forgot_password]'
 		]
     ];
 

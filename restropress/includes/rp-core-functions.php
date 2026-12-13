@@ -186,7 +186,7 @@ if (!function_exists('rpress_search_form')) {
   }
 }
 add_action('before_fooditems_list', 'rpress_search_form');
-add_shortcode('foodsearch', 'rpress_foodsearch_callback');
+add_shortcode('rpress_food_search', 'rpress_foodsearch_callback');
 function rpress_foodsearch_callback()
 {
   ob_start();
@@ -204,7 +204,7 @@ function rpress_rpress_cart_callback()
   ob_get_clean();
   return $data;
 }
-add_shortcode('custom_forgot_password', 'myplugin_custom_forgot_password_form');
+add_shortcode('rpress_forgot_password', 'myplugin_custom_forgot_password_form');
 
 function myplugin_custom_forgot_password_form()
 {
@@ -1429,16 +1429,30 @@ function rpress_get_selected_service_date( $service_type, $requested_date = '', 
  *
  * ASAP only means something for today. A future date (a pre-order, or the
  * date moving to tomorrow because today has no times left) needs a real slot.
+ * With the hours engine, ASAP also needs the store to be open right now for
+ * the service: customers can order ahead while it is closed (for example at
+ * night for lunch), but "ready in 15-20 min" would be untrue then.
  *
  * @since 3.5.1
+ * @since 3.5.2.1 $service_type: ASAP only while open for that service.
  * @param string $service_date Y-m-d service date.
+ * @param string $service_type Service type, or '' to skip the open check.
  * @return bool
  */
-function rpress_service_asap_allowed( $service_date ) {
+function rpress_service_asap_allowed( $service_date, $service_type = '' ) {
   if ( empty( rpress_get_option( 'enable_asap_option' ) ) ) {
     return false;
   }
-  return '' === (string) $service_date || (string) $service_date === rpress_get_wp_now()->format( 'Y-m-d' );
+  if ( '' !== (string) $service_date && (string) $service_date !== rpress_get_wp_now()->format( 'Y-m-d' ) ) {
+    return false;
+  }
+  if ( '' !== (string) $service_type && function_exists( 'rpress_service_hours_engine_enabled' ) && rpress_service_hours_engine_enabled() ) {
+    $engine = rpress_service_hours();
+    if ( ! $engine->is_open_at( $engine->now(), (string) $service_type ) ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -1602,7 +1616,7 @@ function rpress_pre_validate_order() {
     $prep_time = (int) rpress_get_option('prep_time', 0) * 60;
 
     $current_time = rpress_get_wp_now()->getTimestamp() + $prep_time;
-    $allow_asap = rpress_service_asap_allowed( $service_date );
+    $allow_asap = rpress_service_asap_allowed( $service_date, $service_type );
     $available_slots = rpress_get_available_service_slots( $service_type, $service_date, true );
 
     if ( ! $service_time_hidden ) {
@@ -1819,6 +1833,10 @@ function is_restropress_page()
         'customer_dashboard',
         'foodsearch',
         'custom_forgot_password',
+        'rpress_order_history',
+        'rpress_customer_dashboard',
+        'rpress_food_search',
+        'rpress_forgot_password',
       );
       foreach ( $shortcodes as $shortcode ) {
         if ( rpress_post_has_shortcode_content( $post, $shortcode ) ) {
@@ -3188,7 +3206,7 @@ function rpress_get_service_context( $service_type_override = '' ): array
   if ( $service_time_hidden ) {
     $context['selected_time'] = '';
   } else {
-    $allow_asap = rpress_service_asap_allowed( $context['service_date_raw'] );
+    $allow_asap = rpress_service_asap_allowed( $context['service_date_raw'], $context['service_type'] );
     if ( ! $allow_asap && 0 === stripos( (string) $context['service_time'], 'asap' ) ) {
       // ASAP from an earlier visit does not carry over to a later date.
       $context['service_time'] = '';

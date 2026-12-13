@@ -713,7 +713,7 @@ class RP_AJAX {
       );
     }
     $service_time_hidden = function_exists( 'rp_otil_is_service_time_hidden' ) && rp_otil_is_service_time_hidden( $service_type );
-    $allow_asap = rpress_service_asap_allowed( $selected_date );
+    $allow_asap = rpress_service_asap_allowed( $selected_date, $service_type );
     $available_slots = rpress_get_available_service_slots( $service_type, $selected_date, true );
     $service_time = ! empty( $selected_time )
       ? $selected_time

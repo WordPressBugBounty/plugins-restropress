@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: RestroPress\n"
-"POT-Creation-Date: 2026-11-24 23:43+0530\n"
+"POT-Creation-Date: 2026-11-24 23:55+0530\n"
 "PO-Revision-Date: 2026-11-24 23:32+0530\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -11554,7 +11554,7 @@ msgstr ""
 #: restropress/includes/admin/settings/register-settings.php:524
 msgid ""
 "This page shows a complete order history for the current user, including "
-"fooditem links. The [order_history] shortcode should be on this page."
+"fooditem links. The [rpress_order_history] shortcode should be on this page."
 msgstr ""
 
 #: includes/admin/settings/register-settings.php:532

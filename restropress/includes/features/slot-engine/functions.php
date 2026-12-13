@@ -259,8 +259,7 @@ function rpress_service_time_label( $time, $service_type = '', $service_date = '
 function rpress_get_service_time_options( $service_type, $service_date ) {
 	$service_type = sanitize_key( (string) $service_type );
 	$slots        = rpress_get_available_service_slots( $service_type, $service_date );
-	$is_today     = rp_row_date( $service_date, $service_type ) === rpress_get_wp_now()->format( 'Y-m-d' );
-	$asap         = $is_today && rpress_get_option( 'enable_asap_option', '' );
+	$asap         = rpress_service_asap_allowed( rp_row_date( $service_date, $service_type ), $service_type );
 	$asap_text    = rpress_get_option( 'pickup' === $service_type ? 'pickup_asap_text' : 'delivery_asap_text', '' );
 
 	$options = array();

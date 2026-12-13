@@ -136,7 +136,7 @@ jQuery('document').ready(function($) {
     
         });
     });
-    // "Load more orders" under the order cards (account Orders and [order_history]).
+    // "Load more orders" under the order cards (account Orders and [rpress_order_history]).
     $(document).on('click', '.rpress-orders-load-more', function (e) {
         e.preventDefault();
         var $btn = $(this);

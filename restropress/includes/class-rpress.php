@@ -18,7 +18,7 @@ final class RestroPress
 	 *
 	 * @var string
 	 */
-	public $version = '3.5.1';
+	public $version = '3.5.2';
 	/**
 	 * The single instance of the class.
 	 *
@@ -300,6 +300,7 @@ final class RestroPress
 		 * @since 2.4.2
 		 */
 		include_once RP_PLUGIN_DIR . 'includes/class-rpress-shortcodes.php';
+		include_once RP_PLUGIN_DIR . 'includes/shortcode-prefix.php';
 		include_once RP_PLUGIN_DIR . 'includes/shortcodes/class-shortcode-fooditems.php';
 		require_once RP_PLUGIN_DIR . 'includes/admin/fooditems/availability.php';
 		if ($this->is_request('admin') || (defined('WP_CLI') && WP_CLI)) {

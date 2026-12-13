@@ -1,6 +1,6 @@
 <?php
 /**
- * One order card (account Orders section and [order_history]).
+ * One order card (account Orders section and [rpress_order_history]).
  *
  * Override in your theme: restropress/account/order-card.php
  *

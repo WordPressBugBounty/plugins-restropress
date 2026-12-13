@@ -1,6 +1,6 @@
 <?php
 /**
- * Customer dashboard ([customer_dashboard]): sidebar plus the open section.
+ * Customer dashboard ([rpress_customer_dashboard]): sidebar plus the open section.
  *
  * Each section has its own URL (/my-account/orders/ and so on, see
  * includes/features/account/loader.php) and its own template in

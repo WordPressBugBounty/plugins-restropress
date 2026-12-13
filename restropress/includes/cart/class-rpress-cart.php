@@ -201,8 +201,9 @@ class RPRESS_Cart {
 			if( $key >= $length ) {
 				$rpress_is_last_cart_item = true;
 			}
-			if( empty($item['id']) )
-				return;
+			if ( empty( $item['id'] ) ) {
+				continue;
+			}
 			$fooditem_id 		= $item['id'];
 			$item['quantity'] 	= max( 1, $item['quantity'] ); // Force quantity to 1
 			$options 			= isset( $item['options'] ) ? $item['options'] : array();

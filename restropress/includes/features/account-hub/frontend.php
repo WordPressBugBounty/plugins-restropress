@@ -223,10 +223,10 @@ function rpress_account_hub_page_type() {
 	if ( ! $post || ! is_singular() ) {
 		return '';
 	}
-	if ( has_shortcode( $post->post_content, 'customer_dashboard' ) ) {
+	if ( rpress_content_has_shortcode( $post->post_content, 'rpress_customer_dashboard' ) ) {
 		return 'dashboard';
 	}
-	if ( has_shortcode( $post->post_content, 'order_history' ) || has_block( 'restropress/order-history', $post ) ) {
+	if ( rpress_content_has_shortcode( $post->post_content, 'rpress_order_history' ) || has_block( 'restropress/order-history', $post ) ) {
 		return 'history';
 	}
 	return '';

@@ -96,7 +96,7 @@ $pickup_date_label = rpress_format_service_date( $pickup_date_value );
 
             // ASAP-only mode
             // ASAP (today only) is its own option ahead of the times.
-            $list_asap = $asap_option && ! class_exists('RPRESS_SlotLimit') && rpress_service_asap_allowed($pickup_date_value) && ! empty($store_timings);
+            $list_asap = $asap_option && ! class_exists('RPRESS_SlotLimit') && rpress_service_asap_allowed($pickup_date_value, 'pickup') && ! empty($store_timings);
             if ($asap_option_only == 1 && $list_asap && is_array($store_timings)) {
                 $store_timings = array();
             }

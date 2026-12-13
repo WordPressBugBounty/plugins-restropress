@@ -546,6 +546,12 @@ public function __set( $key, $value ) {
 			 * by rpress_insert_payment().
 			 *
 			 */
+			if ( ! isset( $this->payment_meta['fooditems'] ) ) {
+				$this->payment_meta['fooditems'] = array_values( (array) $this->fooditems );
+			}
+			if ( ! isset( $this->payment_meta['cart_details'] ) ) {
+				$this->payment_meta['cart_details'] = is_array( $this->cart_details ) ? $this->cart_details : array();
+			}
 			$this->payment_meta = apply_filters( 'rpress_payment_meta', $this->payment_meta, $payment_data );
 			$this->delivery_address = apply_filters( 'rpress_delivery_address_meta', $this->delivery_address );
 			$this->order_note = apply_filters( 'rpress_order_note_meta', $this->order_note );
@@ -898,7 +904,16 @@ public function __set( $key, $value ) {
 					$new_meta['user_info']['discount'] = $stored_discount;
 				}
 			}
-			$meta        = $this->get_meta();
+			$meta = $this->get_meta();
+			// Never let a stale save() wipe stored items when this instance did not modify fooditems.
+			if ( empty( $this->pending['fooditems'] ) && empty( $new_meta['cart_details'] ) && ! empty( $meta['cart_details'] ) ) {
+				$new_meta['cart_details'] = $meta['cart_details'];
+				$this->cart_details       = $meta['cart_details'];
+				if ( empty( $new_meta['fooditems'] ) && ! empty( $meta['fooditems'] ) ) {
+					$new_meta['fooditems'] = $meta['fooditems'];
+					$this->fooditems       = $meta['fooditems'];
+				}
+			}
 			$merged_meta = array_merge( $meta, $new_meta );
 			$payment_data = array(
 				'price'        => $this->total,

@@ -44,7 +44,7 @@ function rpress_reservation_get_user_reservations( $user_id ) {
 
 /**
  * URL of the Reservations section in the customer dashboard, or '' when no
- * published page has the [customer_dashboard] shortcode. (The order history
+ * published page has the [rpress_customer_dashboard] shortcode. (The order history
  * page is a different view without the dashboard tabs.)
  *
  * @since 3.5
@@ -68,7 +68,7 @@ function rpress_reservation_redirect_legacy_account_link() {
 		return;
 	}
 	$post = get_post();
-	if ( ! $post || ! has_shortcode( $post->post_content, 'customer_dashboard' ) ) {
+	if ( ! $post || ! rpress_content_has_shortcode( $post->post_content, 'rpress_customer_dashboard' ) ) {
 		return;
 	}
 	$url = rpress_account_url( 'reservations', $post->ID );

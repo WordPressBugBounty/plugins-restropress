@@ -37,12 +37,12 @@ class RP_Shortcodes {
       'fooditem_checkout'     => __CLASS__ . '::fooditem_checkout',
       'rpress_receipt'        => __CLASS__ . '::rpress_receipt',
       'fooditem_history'      => __CLASS__ . '::fooditem_history',
-      'order_history'         => __CLASS__ . '::order_history',
+      'rpress_order_history'  => __CLASS__ . '::order_history',
       'rpress_login'          => __CLASS__ . '::rpress_login',
       'rpress_register'       => __CLASS__ . '::rpress_register',
       'fooditem_discounts'    => __CLASS__ . '::fooditem_discounts',
       'rpress_profile_editor' => __CLASS__ . '::rpress_profile_editor',
-      'customer_dashboard'    => __CLASS__ . '::customer_dashboard',
+      'rpress_customer_dashboard' => __CLASS__ . '::customer_dashboard',
        
     );
     foreach ( $shortcodes as $shortcode => $function ) {

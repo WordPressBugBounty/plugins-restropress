@@ -133,7 +133,7 @@ foreach ( $popup_services as $popup_service ) {
                             $popup_is_active      = ( $popup_service === $service_type );
 
                             // ASAP (today only) is its own option ahead of the times.
-                            $popup_asap = $asap_option && ! class_exists( 'RPRESS_SlotLimit' ) && ( ! function_exists( 'rpress_service_asap_allowed' ) || rpress_service_asap_allowed( $popup_service_date_value ) );
+                            $popup_asap = $asap_option && ! class_exists( 'RPRESS_SlotLimit' ) && ( ! function_exists( 'rpress_service_asap_allowed' ) || rpress_service_asap_allowed( $popup_service_date_value, $popup_service ) );
                             if ( $asap_option_only == 1 && $popup_asap && ! empty( $popup_store_timings ) ) {
                                 $popup_store_timings = array();
                             }
@@ -162,14 +162,14 @@ foreach ( $popup_services as $popup_service ) {
                             $popup_has_future_dates = rpress_is_preorder_enabled( $popup_service ) && ! empty( $popup_date_options );
                             ?>
                             <div class="<?php echo esc_attr( $popup_tab_classes ); ?>" id="nav-<?php echo esc_attr( $popup_service ); ?>" role="tabpanel" aria-labelledby="nav-<?php echo esc_attr( $popup_service ); ?>-tab">
-								<?php if ( ( empty( $popup_store_timings ) || ! $popup_is_store_open ) && ! $popup_has_future_dates ) : ?>
+								<?php if ( ( ! $popup_has_store_time || ! $popup_is_store_open ) && ! $popup_has_future_dates ) : ?>
                                     <div class="rp-col-lg-12 rp-col-md-12 rp-col-sm-12 rp-col-xs-12">
                                         <div class="alert alert-warning rpress-service-closed-message" data-service-type="<?php echo esc_attr( $popup_service ); ?>" role="status" aria-live="polite">
                                             <span class="rpress-closed-message-text"><?php echo esc_html( $popup_closed_notice ); ?></span>
                                         </div>
                                     </div>
 								<?php elseif ( rpress_is_service_enabled( $popup_service ) ) : ?>
-                                    <?php if ( empty( $popup_store_timings ) || ! $popup_is_store_open ) : ?>
+                                    <?php if ( ! $popup_has_store_time || ! $popup_is_store_open ) : ?>
                                         <div class="rp-col-lg-12 rp-col-md-12 rp-col-sm-12 rp-col-xs-12">
                                             <div class="alert alert-warning rpress-service-closed-message" data-service-type="<?php echo esc_attr( $popup_service ); ?>" role="status" aria-live="polite">
                                                 <span class="rpress-closed-message-text"><?php echo esc_html( $popup_closed_notice ); ?></span>
