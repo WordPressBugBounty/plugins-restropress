@@ -22,6 +22,10 @@ $context        = rpress_get_service_context( 'delivery' );
 $current_service = $active_context['service_type'];
 $delivery_date_value = ! empty( $service_date_raw ) ? $service_date_raw : rpress_get_wp_now()->format( 'Y-m-d' );
 $delivery_date_label = rpress_format_service_date( $delivery_date_value );
+$delivery_date_options = function_exists( 'rpress_get_service_date_options' )
+    ? rpress_get_service_date_options( 'delivery', $delivery_date_value )
+    : array( $delivery_date_value => $delivery_date_label );
+$has_future_dates = function_exists( 'rpress_is_preorder_enabled' ) && rpress_is_preorder_enabled( 'delivery' ) && ! empty( $delivery_date_options );
 ?>
 
 <?php $delivery_pane_classes = 'tab-pane fade delivery-settings-wrapper'; ?>
@@ -35,11 +39,16 @@ $delivery_date_label = rpress_format_service_date( $delivery_date_value );
      aria-labelledby="nav-delivery-tab">
 
     <div class="rpress-delivery-time-wrap rpress-time-wrap">
-        <?php if ( empty( $store_timings ) || ! $is_store_open ) : ?>
-            <div class="alert alert-warning rpress-service-closed-message">
+        <?php if ( ( empty( $store_timings ) || ! $is_store_open ) && ! $has_future_dates ) : ?>
+            <div class="alert alert-warning rpress-service-closed-message" data-service-type="delivery">
                 <?php echo esc_html( rpress_store_closed_message( 'delivery' ) ); ?>
             </div>
         <?php elseif (rpress_is_service_enabled('delivery')) : ?>
+            <?php if ( empty( $store_timings ) || ! $is_store_open ) : ?>
+                <div class="alert alert-warning rpress-service-closed-message" data-service-type="delivery">
+                    <?php echo esc_html( rpress_store_closed_message( 'delivery' ) ); ?>
+                </div>
+            <?php endif; ?>
             <?php
             ob_start();
             do_action( 'rpress_before_service_time', 'delivery' );
@@ -70,9 +79,11 @@ $delivery_date_label = rpress_format_service_date( $delivery_date_value );
                         id="rpress_get_delivery_dates"
                         name="rpress_service_date"
                         aria-label="<?php esc_attr_e( 'Delivery date', 'restropress' ); ?>">
-                        <option value="<?php echo esc_attr( $delivery_date_value ); ?>" selected>
-                            <?php echo esc_html( $delivery_date_label ); ?>
-                        </option>
+                        <?php foreach ( $delivery_date_options as $date_option_value => $date_option_label ) : ?>
+                            <option value="<?php echo esc_attr( $date_option_value ); ?>" <?php selected( $date_option_value, $delivery_date_value ); ?>>
+                                <?php echo esc_html( $date_option_label ); ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
             <?php endif; ?>
@@ -107,6 +118,7 @@ $delivery_date_label = rpress_format_service_date( $delivery_date_value );
                     class="rpress-delivery rpress-allowed-delivery-hrs rpress-hrs rp-form-control"
                     id="rpress-delivery-hours"
                     name="rpress_allowed_hours"
+                    data-times-date="<?php echo esc_attr( $delivery_date_value ); ?>"
                     aria-label="<?php esc_attr_e('Delivery time', 'restropress'); ?>">
 
                 <?php if ($list_asap) : ?>

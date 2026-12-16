@@ -18,7 +18,7 @@ final class RestroPress
 	 *
 	 * @var string
 	 */
-	public $version = '3.5.2';
+	public $version = '3.5.2.1';
 	/**
 	 * The single instance of the class.
 	 *

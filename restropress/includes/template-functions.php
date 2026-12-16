@@ -1118,6 +1118,7 @@ function rpress_add_delivery_steps()
 			'role' => true,
 			'aria-controls' => true,
 			'aria-selected' => true,
+			'data-service-type' => true,
 		),
 		'ul' => array('class' => true, 'id' => true),
 		'li' => array('class' => true, 'id' => true),
@@ -1136,6 +1137,8 @@ function rpress_add_delivery_steps()
 			'class' => true,
 			'id' => true,
 			'name' => true,
+			'data-times-date' => true,
+			'aria-label' => true,
 		),
 		'option' => array(
 			'value' => true,

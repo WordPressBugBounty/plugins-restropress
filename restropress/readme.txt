@@ -5,7 +5,7 @@ Donate link: https://paypal.me/magnigeeks
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 3.5.2
+Stable tag: 3.5.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Commission free online ordering for restaurants on WordPress. Take delivery, pickup and takeaway orders on your own site, with no per order fees.
@@ -211,6 +211,10 @@ Read the [documentation](https://docs.restropress.com), join the [Facebook commu
 12. Switch to RestroPress: import your menu from GloriaFood, WooCommerce-based ordering plugins or a CSV file, with a preview and undo.
 
 == Changelog ==
+
+= Version 3.5.2.1 (2026-12-15) =
+* Fix: Restored Store Timing compatibility when Legacy Ordering Flow is enabled, keeping service tabs, closed-state messaging, and date/time selectors synchronized across the order modal, food items page, and checkout.
+* Fix: Enabled pre-order date and time selection in Legacy Ordering Flow even when the current service window is closed or "ASAP Only" is enabled (today offers ASAP while open, and future pre-order dates list real scheduled slots).
 
 = Version 3.5.2 (2026-11-25) =
 * Improvement: The [order_history], [customer_dashboard], [custom_forgot_password] and [foodsearch] shortcodes are now [rpress_order_history], [rpress_customer_dashboard], [rpress_forgot_password] and [rpress_food_search], so they no longer clash with other plugins that use the same names. Pages that use the old names are updated automatically, and the old names keep working while no other plugin uses them.

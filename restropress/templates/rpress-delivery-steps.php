@@ -166,7 +166,10 @@ $show_location_field = '' !== $location_field_markup && ( $location_field_has_fo
                         rpress_get_template_part('rpress', $service);
                     }
                     ?>
-                    <a href="javascript:void(0);" class="btn btn-primary btn-block rpress-delivery-opt-update <?php echo esc_attr( $button_style ); ?>" data-food-id="{fooditem_id}">
+                    <?php
+                    $hide_update_button = ( empty( $store_timings ) || ! $is_store_open ) && ! $preorder_enabled;
+                    ?>
+                    <a href="javascript:void(0);" class="btn btn-primary btn-block rpress-delivery-opt-update <?php echo esc_attr( $button_style ); ?>" data-food-id="{fooditem_id}"<?php echo $hide_update_button ? ' hidden' : ''; ?>>
                         <span class="rp-ajax-toggle-text">
                             <?php esc_html_e('Update', 'restropress'); ?>
                         </span>

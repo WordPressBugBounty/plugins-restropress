@@ -2323,6 +2323,10 @@ body.rp-old-ui-ux-enabled #rpressModal.show-service-options a.btn.btn-primary.bt
 	text-decoration: underline !important;
 	width: auto !important;
 }
+body.rp-old-ui-ux-enabled #rpressModal.show-service-options a.btn.btn-primary.btn-block.rpress-delivery-opt-update[hidden],
+body.rp-old-ui-ux-enabled #rpressModal.show-service-options a.btn.btn-primary.btn-block.rpress-delivery-opt-update.th-plain[hidden] {
+	display: none !important;
+}
 
 @media only screen and (max-width: 768px) {
 	body.rp-old-ui-ux-enabled #rpressModal.show-service-options .modal__container {

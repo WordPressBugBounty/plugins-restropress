@@ -3177,13 +3177,16 @@ function rpress_get_service_context( $service_type_override = '' ): array
   // Without the hours engine the service date is not advanced to future
   // dates. With it, rpress_service_hours_selected_service_date() moves to the
   // first date with order times when pre-ordering (3.5.1).
+  $should_sync_cookies = ( '' === $service_type_override ) && ( empty( rpress_get_option( 'old_ui_ux' ) ) || ! empty( $_COOKIE['service_type'] ) );
 
-  if ( ! empty( $raw ) && ( ! headers_sent() ) ) {
-    setcookie( 'service_date', $raw, time() + ( 86400 * 30 ), '/' );
-    setcookie( 'delivery_date', $context['service_date'], time() + ( 86400 * 30 ), '/' );
+  if ( $should_sync_cookies && ! empty( $raw ) ) {
+    if ( ! headers_sent() ) {
+      setcookie( 'service_date', $raw, time() + ( 86400 * 30 ), '/' );
+      setcookie( 'delivery_date', $context['service_date'], time() + ( 86400 * 30 ), '/' );
+    }
+    $_COOKIE['service_date']  = $raw;
+    $_COOKIE['delivery_date'] = $context['service_date'];
   }
-  $_COOKIE['service_date']  = $raw;
-  $_COOKIE['delivery_date'] = $context['service_date'];
 
   /* ---------------- Time Handling ---------------- */
 
@@ -3235,7 +3238,7 @@ function rpress_get_service_context( $service_type_override = '' ): array
       $context['selected_time'] = rpress_get_option( 'default_time' );
     }
 
-    if ( ! empty( $dropped_asap ) && ! empty( $context['selected_time'] ) ) {
+    if ( $should_sync_cookies && ! empty( $dropped_asap ) && ! empty( $context['selected_time'] ) ) {
       if ( ! headers_sent() ) {
         setcookie( 'service_time', $context['selected_time'], time() + ( 86400 * 30 ), '/' );
         setcookie( 'service_time_text', $context['selected_time'], time() + ( 86400 * 30 ), '/' );

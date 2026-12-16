@@ -1232,13 +1232,13 @@ jQuery(function ($) {
     }
     $select.find('option[data-rp-placeholder="1"]').remove();
   }
-  function rp_prepare_old_ui_modal_selection($scope) {
+  function rp_prepare_old_ui_modal_selection($scope, preferredServiceType) {
     if (!rp_is_old_ui_ux_enabled()) {
       return;
     }
 
     var $root = ($scope && $scope.length) ? $scope : $(document);
-    var selectedServiceType = (rp_getCookie('service_type') || '')
+    var selectedServiceType = (preferredServiceType || rp_getCookie('service_type') || '')
       .toString()
       .trim()
       .toLowerCase();
@@ -1435,12 +1435,12 @@ jQuery(function ($) {
         .text() || '')
         .toString()
         .trim();
-    } else {
+    } else if (!serviceClosedMessage) {
       serviceDate = requestedServiceDate;
       serviceDateText = requestedServiceDateText || requestedServiceDate;
     }
 
-    if (!$activeDateSelect.length && !serviceDateText) {
+    if (!$activeDateSelect.length && !serviceDateText && !serviceClosedMessage) {
       var fallbackDateText = ($('#deliveryDate').first().text() || '')
         .toString()
         .trim()
@@ -1472,8 +1472,10 @@ jQuery(function ($) {
     }
 
     if (isServiceTimeHidden) {
-      serviceTime = rp_get_asap_fallback_time(serviceType);
-      serviceTimeText = serviceTime;
+      if (!serviceClosedMessage || $activeDateSelect.length) {
+        serviceTime = rp_get_asap_fallback_time(serviceType);
+        serviceTimeText = serviceTime;
+      }
     } else if ($activeTimeSelect.length) {
       serviceTime = rp_restore_service_time_select(
         $activeTimeSelect,
@@ -1484,12 +1486,12 @@ jQuery(function ($) {
         .text() || '')
         .toString()
         .trim();
-    } else {
+    } else if (!serviceClosedMessage) {
       serviceTime = requestedServiceTime;
       serviceTimeText = requestedServiceTime;
     }
 
-    if (!$activeTimeSelect.length) {
+    if (!$activeTimeSelect.length && !serviceClosedMessage) {
       var fallbackTimeText = ($('#deliveryTime').first().text() || '')
         .toString()
         .trim();
@@ -1606,6 +1608,18 @@ jQuery(function ($) {
         if (targetPane && targetPane.charAt(0) === '#') {
           $wrapper.find('.delivery-settings-wrapper').removeClass('active show');
           $wrapper.find(targetPane).addClass('active show');
+        }
+
+        if ($wrapper.closest('#rpressModal').length) {
+          var $activePane = $wrapper.find('.delivery-settings-wrapper#nav-' + normalizedServiceType).first();
+          var $updateBtn = $wrapper.find('.rpress-delivery-opt-update');
+          if ($activePane.length && $updateBtn.length) {
+            var paneHasClosedMsg = $activePane.find('.rpress-service-closed-message').length > 0;
+            var paneHasTimeSelect = $activePane.find('.rpress-hrs').length > 0;
+            var paneHasDateSelect = $activePane.find('.rpress_get_delivery_dates').length > 0;
+            var isPaneClosed = paneHasClosedMsg && !paneHasTimeSelect && (!paneHasDateSelect || !rp_is_service_time_hidden(normalizedServiceType));
+            $updateBtn.prop('hidden', isPaneClosed).toggle(!isPaneClosed);
+          }
         }
 
         var serviceHeadingLabel = ($serviceTab.find('.rpress-service-tab-label').first().text() || $serviceTab.text() || '')
@@ -1730,11 +1744,15 @@ jQuery(function ($) {
         hasRequiredServiceContext = true;
       }
       var $serviceTypeScope = $('.rpress-delivery-wrap .rpress-tabs-wrapper:visible').first();
-      var activeServiceTypeForValidation = rp_get_active_service_type(
-        $serviceTypeScope.length ? $serviceTypeScope : $(document),
-        rp_getCookie('service_type') || rp_scripts.default_service || 'delivery'
-      );
-      activeServiceTypeForValidation = rp_sync_service_ui_state($(document), activeServiceTypeForValidation) || activeServiceTypeForValidation;
+      var activeServiceTypeForValidation = oldUiUxEnabled
+        ? (rp_getCookie('service_type') || rp_scripts.default_service || 'delivery').toString().toLowerCase()
+        : rp_get_active_service_type(
+            $serviceTypeScope.length ? $serviceTypeScope : $(document),
+            rp_getCookie('service_type') || rp_scripts.default_service || 'delivery'
+          );
+      if (!oldUiUxEnabled) {
+        activeServiceTypeForValidation = rp_sync_service_ui_state($(document), activeServiceTypeForValidation) || activeServiceTypeForValidation;
+      }
       var forceOldUiServiceModal = rp_is_old_ui_delivery_context_invalid(activeServiceTypeForValidation, $(document));
 
       if (oldUiUxEnabled && (!hasRequiredServiceContext || forceOldUiServiceModal)) {
@@ -1785,85 +1803,99 @@ jQuery(function ($) {
         }
       }
 
-      var $serviceScope = $('.rpress-delivery-wrap .rpress-tabs-wrapper:visible')
-        .first();
-      var syncedSelection = rp_sync_service_selection_cookies(
-        $serviceScope.length ? $serviceScope : $(document)
-      );
-      var serviceType = syncedSelection.serviceType;
+      var serviceType = '';
+      var serviceDate = '';
+      var serviceTime = '';
 
-      var $serviceControlsScope = $('#rpressDateTime-content');
-      if (!$serviceControlsScope.length) {
-        $serviceControlsScope = $('#rpressDateTime');
-      }
-      if (!$serviceControlsScope.length) {
-        $serviceControlsScope = $(document);
-      }
+      if (oldUiUxEnabled) {
+        serviceType = activeServiceTypeForValidation;
+        serviceDate = (rp_getCookie('service_date') || rp_getCookie('delivery_date') || '')
+          .toString()
+          .trim();
+        serviceTime = (rp_getCookie('service_time') || '')
+          .toString()
+          .trim();
+      } else {
+        var $serviceScope = $('.rpress-delivery-wrap .rpress-tabs-wrapper:visible')
+          .first();
+        var syncedSelection = rp_sync_service_selection_cookies(
+          $serviceScope.length ? $serviceScope : $(document)
+        );
+        serviceType = syncedSelection.serviceType;
 
-      var normalizedSelection = rp_apply_service_defaults($serviceControlsScope, serviceType);
-      serviceType = normalizedSelection.serviceType || serviceType;
-      var serviceDate = (normalizedSelection.serviceDate || '')
-        .toString()
-        .trim();
-      var serviceTime = (normalizedSelection.serviceTime || '')
-        .toString()
-        .trim();
-
-      var getClosedMessage = function () {
-        var selectors = [
-          '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message .rpress-closed-message-text:visible',
-          '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message:visible',
-          '.delivery-settings-wrapper#nav-' + serviceType + ' .rpress-service-closed-message .rpress-closed-message-text:visible',
-          '.delivery-settings-wrapper#nav-' + serviceType + ' .rpress-service-closed-message:visible',
-          '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message .rpress-closed-message-text:visible',
-          '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message:visible',
-          '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message .rpress-closed-message-text',
-          '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message',
-          '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message .rpress-closed-message-text',
-          '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message'
-        ];
-        for (var i = 0; i < selectors.length; i++) {
-          var message = $(selectors[i])
-            .first()
-            .text()
-            .trim();
-          if (message && !/^\d{1,4}([./-])\d{1,2}\1\d{1,4}$/.test(message)) {
-            return message;
-          }
+        var $serviceControlsScope = $('#rpressDateTime-content');
+        if (!$serviceControlsScope.length) {
+          $serviceControlsScope = $('#rpressDateTime');
         }
-        return '';
-      };
+        if (!$serviceControlsScope.length) {
+          $serviceControlsScope = $(document);
+        }
 
-      var serviceClosedMessage = getClosedMessage();
-      if (serviceClosedMessage) {
-        rpress_notify(serviceClosedMessage, { type: 'error' });
-        return;
-      }
+        var normalizedSelection = rp_apply_service_defaults($serviceControlsScope, serviceType);
+        serviceType = normalizedSelection.serviceType || serviceType;
+        serviceDate = (normalizedSelection.serviceDate || '')
+          .toString()
+          .trim();
+        serviceTime = (normalizedSelection.serviceTime || '')
+          .toString()
+          .trim();
 
-      var isServiceTimeDisabled = rp_is_service_time_hidden(serviceType);
-
-      if (!isServiceTimeDisabled && !serviceTime) {
-        var closedMessage = serviceClosedMessage || getClosedMessage();
-        if (closedMessage) {
-          rpress_notify(closedMessage, { type: 'error' });
-        } else {
-          $('#editDateTime').trigger('click');
-          var $serviceDateModal = $('#rpressDateTime');
-          var isDateTimeModalVisible = $serviceDateModal.length &&
-            ($serviceDateModal.hasClass('is-open') || $serviceDateModal.attr('aria-hidden') === 'false') &&
-            $serviceDateModal.find('.modal__container:visible').length > 0;
-
-          if (!isDateTimeModalVisible) {
-            var $legacyServiceChange = $('.delivery-change:visible').first();
-            if (!$legacyServiceChange.length) {
-              $legacyServiceChange = $('.delivery-change').first();
-            }
-            if ($legacyServiceChange.length) {
-              $legacyServiceChange.trigger('click');
+        var getClosedMessage = function () {
+          var selectors = [
+            '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message .rpress-closed-message-text:visible',
+            '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message:visible',
+            '.delivery-settings-wrapper#nav-' + serviceType + ' .rpress-service-closed-message .rpress-closed-message-text:visible',
+            '.delivery-settings-wrapper#nav-' + serviceType + ' .rpress-service-closed-message:visible',
+            '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message .rpress-closed-message-text:visible',
+            '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message:visible',
+            '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message .rpress-closed-message-text',
+            '.delivery-settings-wrapper#nav-' + serviceType + '.active.show .rpress-service-closed-message',
+            '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message .rpress-closed-message-text',
+            '#rpressDateTime .delivery-settings-wrapper.active.show .rpress-service-closed-message'
+          ];
+          for (var i = 0; i < selectors.length; i++) {
+            var message = $(selectors[i])
+              .first()
+              .text()
+              .trim();
+            if (message && !/^\d{1,4}([./-])\d{1,2}\1\d{1,4}$/.test(message)) {
+              return message;
             }
           }
+          return '';
+        };
+
+        var serviceClosedMessage = getClosedMessage();
+        if (serviceClosedMessage) {
+          rpress_notify(serviceClosedMessage, { type: 'error' });
+          return;
         }
-        return;
+
+        var isServiceTimeDisabled = rp_is_service_time_hidden(serviceType);
+
+        if (!isServiceTimeDisabled && !serviceTime) {
+          var closedMessage = serviceClosedMessage || getClosedMessage();
+          if (closedMessage) {
+            rpress_notify(closedMessage, { type: 'error' });
+          } else {
+            $('#editDateTime').trigger('click');
+            var $serviceDateModal = $('#rpressDateTime');
+            var isDateTimeModalVisible = $serviceDateModal.length &&
+              ($serviceDateModal.hasClass('is-open') || $serviceDateModal.attr('aria-hidden') === 'false') &&
+              $serviceDateModal.find('.modal__container:visible').length > 0;
+
+            if (!isDateTimeModalVisible) {
+              var $legacyServiceChange = $('.delivery-change:visible').first();
+              if (!$legacyServiceChange.length) {
+                $legacyServiceChange = $('.delivery-change').first();
+              }
+              if ($legacyServiceChange.length) {
+                $legacyServiceChange.trigger('click');
+              }
+            }
+          }
+          return;
+        }
       }
       var rp_get_delivery_data = hasRequiredServiceContext;
       $('#rpressModal')
@@ -2462,6 +2494,40 @@ jQuery(function ($) {
   });
   // -----------------------------------------------------------------------
 
+  function rp_validate_service_update_selection($updateScope, serviceType, serviceDate, serviceTime, oldUiUxEnabled) {
+    if (!oldUiUxEnabled) {
+      return true;
+    }
+
+    var $validationRoot = ($updateScope && $updateScope.length) ? $updateScope : $(document);
+    var $activeDateSelect = rp_get_active_service_date_select($validationRoot, serviceType);
+    var $activeTimeSelect = rp_get_active_service_time_select($validationRoot, serviceType);
+    var hasServiceDateSelect = $activeDateSelect.length > 0;
+    var hasServiceTimeSelect = $activeTimeSelect.length > 0;
+    // Closed with nothing to schedule: say so instead of closing the popup silently.
+    var activeClosedMessage = rp_get_active_service_closed_message($validationRoot, serviceType);
+    var $closedNotice = $validationRoot.find('.delivery-settings-wrapper#nav-' + serviceType + ' .rpress-service-closed-message:visible, .rpress-service-closed-message[data-service-type="' + serviceType + '"]:visible').first();
+    if (!$closedNotice.length) {
+      $closedNotice = $validationRoot.find('.rpress-service-closed-message:visible').first();
+    }
+    if (($closedNotice.length || activeClosedMessage) && !hasServiceTimeSelect && !serviceTime) {
+      rp_popup_error($.trim($closedNotice.text()) || activeClosedMessage || rp_scripts.closed_message);
+      return false;
+    }
+    if (hasServiceDateSelect && !serviceDate) {
+      rp_popup_error((typeof rp_scripts !== 'undefined' && rp_scripts.select_date) ? rp_scripts.select_date : 'Please select a date', $activeDateSelect);
+      return false;
+    }
+    if (hasServiceTimeSelect && !rp_is_service_time_hidden(serviceType) && !serviceTime) {
+      var $onlyTimeOption = ($activeTimeSelect.find('option').length === 1) ? $activeTimeSelect.find('option:first') : $();
+      var emptyOptionMessage = ($onlyTimeOption.length && !String($onlyTimeOption.val() || '').trim()) ? $.trim($onlyTimeOption.text()) : '';
+      rp_popup_error(emptyOptionMessage || ((typeof rp_scripts !== 'undefined' && rp_scripts.select_time) ? rp_scripts.select_time : 'Please select a time'), $activeTimeSelect);
+      return false;
+    }
+
+    return true;
+  }
+
   // Add Service Date and Time
   $('body')
     .on('click', '.rpress-delivery-opt-update', function (e) {
@@ -2528,26 +2594,7 @@ jQuery(function ($) {
       var serviceTime = normalizedSelection.serviceTime;
       var serviceTimeText = normalizedSelection.serviceTimeText || serviceTime;
       var serviceDate = normalizedSelection.serviceDate;
-      var hasServiceDateSelect = rp_get_active_service_date_select(
-        $updateScope.length ? $updateScope : $(document),
-        serviceType
-      ).length > 0;
-      var hasServiceTimeSelect = rp_get_active_service_time_select(
-        $updateScope.length ? $updateScope : $(document),
-        serviceType
-      ).length > 0;
-      if (oldUiUxEnabled && hasServiceDateSelect && !serviceDate) {
-        rp_popup_error((typeof rp_scripts !== 'undefined' && rp_scripts.select_date) ? rp_scripts.select_date : 'Please select a date', rp_get_active_service_date_select($updateScope.length ? $updateScope : $(document), serviceType));
-        return false;
-      }
-      if (oldUiUxEnabled && hasServiceTimeSelect && !rp_is_service_time_hidden(serviceType) && !serviceTime) {
-        rp_popup_error((typeof rp_scripts !== 'undefined' && rp_scripts.select_time) ? rp_scripts.select_time : 'Please select a time', rp_get_active_service_time_select($updateScope.length ? $updateScope : $(document), serviceType));
-        return false;
-      }
-      // Closed with nothing to schedule: say so instead of closing the popup silently.
-      var $closedNotice = ($updateScope.length ? $updateScope : $(document)).find('.rpress-service-closed-message:visible').first();
-      if (oldUiUxEnabled && $closedNotice.length && !hasServiceTimeSelect && !serviceTime) {
-        rp_popup_error($.trim($closedNotice.text()) || rp_scripts.closed_message);
+      if (!rp_validate_service_update_selection($updateScope, serviceType, serviceDate, serviceTime, oldUiUxEnabled)) {
         return false;
       }
       var sDate = serviceDate || rp_getCookie('service_date') || '';
@@ -2715,26 +2762,7 @@ jQuery(function ($) {
       var serviceTime = normalizedSelection.serviceTime;
       var serviceTimeText = normalizedSelection.serviceTimeText || serviceTime;
       var serviceDate = normalizedSelection.serviceDate;
-      var hasServiceDateSelect = rp_get_active_service_date_select(
-        $updateScope.length ? $updateScope : $(document),
-        serviceType
-      ).length > 0;
-      var hasServiceTimeSelect = rp_get_active_service_time_select(
-        $updateScope.length ? $updateScope : $(document),
-        serviceType
-      ).length > 0;
-      if (oldUiUxEnabled && hasServiceDateSelect && !serviceDate) {
-        rp_popup_error((typeof rp_scripts !== 'undefined' && rp_scripts.select_date) ? rp_scripts.select_date : 'Please select a date', rp_get_active_service_date_select($updateScope.length ? $updateScope : $(document), serviceType));
-        return false;
-      }
-      if (oldUiUxEnabled && hasServiceTimeSelect && !rp_is_service_time_hidden(serviceType) && !serviceTime) {
-        rp_popup_error((typeof rp_scripts !== 'undefined' && rp_scripts.select_time) ? rp_scripts.select_time : 'Please select a time', rp_get_active_service_time_select($updateScope.length ? $updateScope : $(document), serviceType));
-        return false;
-      }
-      // Closed with nothing to schedule: say so instead of closing the popup silently.
-      var $closedNotice = ($updateScope.length ? $updateScope : $(document)).find('.rpress-service-closed-message:visible').first();
-      if (oldUiUxEnabled && $closedNotice.length && !hasServiceTimeSelect && !serviceTime) {
-        rp_popup_error($.trim($closedNotice.text()) || rp_scripts.closed_message);
+      if (!rp_validate_service_update_selection($updateScope, serviceType, serviceDate, serviceTime, oldUiUxEnabled)) {
         return false;
       }
       var sDate = serviceDate || rp_getCookie('service_date') || '';
@@ -2995,14 +3023,14 @@ jQuery(function ($) {
         MicroModal.show('rpressModal', {
           disableScroll: true
         });
-        if ($('.rpress-tabs-wrapper')
-          .length) {
-          if (ServiceTime !== '') {
-            $('.rpress-delivery-wrap')
+        var $legacyBody = $('#rpressModal .modal-body');
+        if ($legacyBody.find('.rpress-tabs-wrapper').length && ServiceType) {
+          if (ServiceTime) {
+            $legacyBody.find('.rpress-delivery-wrap')
               .find('select#rpress-' + ServiceType + '-hours')
               .val(ServiceTime);
           }
-          $('.rpress-delivery-wrap')
+          $legacyBody.find('.rpress-delivery-wrap')
             .find('a#nav-' + ServiceType + '-tab')
             .trigger('click');
         }
@@ -4855,6 +4883,12 @@ jQuery(function ($) {
             return;
           }
 
+          // The legacy order settings modal has its own Update button; do not
+          // persist cookies or trigger checkout updates when switching tabs there.
+          if ($clickedTab.closest('#rpressModal').length) {
+            return;
+          }
+
           event.preventDefault();
           const serviceType_ = String($clickedTab
             .data('service-type') || '')
@@ -5025,8 +5059,20 @@ jQuery(document).ready(function ($) {
       }
       $hours.empty();
       $hours.attr('data-times-date', requestedDate);
+      var $closedAlert = $pane.find('.rpress-service-closed-message');
       if (!options.length) {
+        if ($closedAlert.length) {
+          var $closedText = $closedAlert.find('.rpress-closed-message-text');
+          if ($closedText.length) {
+            $closedText.text(response.data.closed_message || '');
+          } else {
+            $closedAlert.text(response.data.closed_message || '');
+          }
+          $closedAlert.show();
+        }
         $hours.append($('<option>').val('').text(response.data.closed_message || ''));
+      } else if ($closedAlert.length) {
+        $closedAlert.hide();
       }
       $.each(options, function (i, option) {
         $hours.append($('<option>').val(option.value).text(option.label));
@@ -5179,6 +5225,13 @@ jQuery(document).ready(function ($) {
         .toLowerCase();
       var serviceLabel = $this.text().trim();
       var oldUiUxEnabled = (typeof window.rp_is_old_ui_ux_enabled === 'function') && window.rp_is_old_ui_ux_enabled();
+      var isLegacyModalTab = $this.closest('#rpressModal').length > 0;
+      if (isLegacyModalTab) {
+        if (serviceType && typeof window.rp_sync_service_ui_state === 'function') {
+          window.rp_sync_service_ui_state($wrapper.length ? $wrapper : $(document), serviceType, false);
+        }
+        return;
+      }
       if (serviceType) {
         rp_setCookie('service_type', serviceType, rp_scripts.expire_cookie_time);
         var $dateTimeModal = $('#rpressDateTime');
@@ -5188,7 +5241,7 @@ jQuery(document).ready(function ($) {
         updataModalOnServiceTypeChange(serviceType);
         if (oldUiUxEnabled) {
           if (typeof window.rp_prepare_old_ui_modal_selection === 'function') {
-            window.rp_prepare_old_ui_modal_selection($wrapper.length ? $wrapper : $(document));
+            window.rp_prepare_old_ui_modal_selection($wrapper.length ? $wrapper : $(document), serviceType);
           }
         } else if (typeof window.rp_apply_service_defaults === 'function') {
           window.rp_apply_service_defaults($wrapper.length ? $wrapper : $(document), serviceType);

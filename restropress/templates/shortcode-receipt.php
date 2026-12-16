@@ -123,9 +123,17 @@ $phase_copy   = array(
 $headline = $phase_copy[ $phase ][0];
 $message  = $phase_copy[ $phase ][1];
 
-// ETA: show the requested service time until the order is delivered/cancelled.
+// ETA: show "ASAP" for ASAP orders, or the requested service time, until delivered/cancelled.
+$asap_label    = __( 'ASAP', 'restropress' );
+$is_asap_order = ! empty( $service_time ) && (
+	false !== stripos( $service_time, 'asap' ) ||
+	false !== stripos( $service_time, 'as soon as possible' ) ||
+	( '' !== $asap_label && false !== stripos( $service_time, $asap_label ) )
+);
 $eta_hidden = in_array( $phase, array( 'delivered', 'cancelled' ), true ) || empty( $service_time );
-$eta_value  = ( 'transit' === $phase && $is_delivery ) ? __( 'Any minute now', 'restropress' ) : $service_time;
+$eta_value  = ( 'transit' === $phase && $is_delivery )
+	? __( 'Any minute now', 'restropress' )
+	: ( $is_asap_order ? $asap_label : $service_time );
 $eta_label  = $is_delivery ? __( 'Estimated delivery', 'restropress' ) : __( 'Ready by', 'restropress' );
 
 // 3.5.1: a computed time ("Arrives around 7:55 pm") instead of the raw
@@ -135,7 +143,7 @@ if ( $order_eta ) {
 	$eta_label  = $is_delivery ? __( 'Arrives around', 'restropress' ) : __( 'Ready around', 'restropress' );
 	$eta_hidden = in_array( $phase, array( 'delivered', 'cancelled' ), true );
 	if ( 'transit' !== $phase || ! $is_delivery ) {
-		$eta_value = $order_eta['time'];
+		$eta_value = ! empty( $order_eta['asap'] ) ? $asap_label : $order_eta['time'];
 	}
 	// The requested time row reads the same way.
 	$requested_time = $order_eta['asap']
